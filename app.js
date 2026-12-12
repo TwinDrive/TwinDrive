@@ -49,6 +49,7 @@
     true,
   );
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const noCone = (r, key) => mean(r.classes.filter((k) => k !== "traffic_cone").map((k) => r[key][k]));
 
   const CLS = {
     car: "Ô tô",
@@ -253,7 +254,7 @@
         <div class="t">cảnh có BEV IoU ô tô ≥ 0.9 ${info("BEV IoU là độ trùng khung xe sim và thật khi nhìn từ trên xuống. Cảm biến đếm điểm trên vật cùng cỡ với xe thật.")}</div></div>
       <div class="card finding"><div class="h">Detector thấy sim khó hơn thật</div>
         <div class="big"><span class="real-t">${f(det.all.mAP_real)}</span> → <span class="sim-t">${f(det.all.mAP_sim)}</span></div>
-        <div class="t">mAP thật → sim, chủ yếu do mô hình 3D ${info(`Lớp rào chắn rơi từ ${f(bar.AP_real)} xuống ${f(bar.AP_sim)} vì mô hình 3D của CARLA ngắn hơn thật ${f(bar.abs_err_lwh[0], 2)} m. Đổi sang Town12 trên 3 cảnh thì chênh lệch còn ${f(t12.gap)} (Town10: ${f(t10.gap)}).`)}</div></div>
+        <div class="t">mAP thật → sim, chủ yếu do mô hình 3D ${info(`Lớp rào chắn rơi từ ${f(bar.AP_real)} xuống ${f(bar.AP_sim)} vì mô hình 3D của CARLA ngắn hơn thật ${f(bar.abs_err_lwh[0], 2)} m. Chuyện riêng về bản đồ: trên 3 cảnh, bỏ lớp cọc tiêu, đổi sang Town12 giảm chênh lệch từ ${f(noCone(t10, "AP_real") - noCone(t10, "AP_sim"))} xuống ${f(noCone(t12, "AP_real") - noCone(t12, "AP_sim"))}.`)}</div></div>
       <div class="card finding"><div class="h">Bản sao giữ đúng thứ tự độ bền</div>
         <div class="big">ρ = ${f(rho, 2)}</div>
         <div class="t">tương quan thứ hạng thật–sim trên 12 kiểu nhiễu ${info("Khi làm hỏng LiDAR theo 12 kiểu (Robo3D), mAP thật và sim giảm theo cùng thứ tự (Spearman, 1.00 là giống hệt). Bản sao dùng được để so sánh độ bền của model.")}</div></div>
@@ -906,10 +907,6 @@
     const T10 = S.towns.town10,
       T12 = S.towns.town12;
     const three = Object.keys(T12).filter((k) => k !== "all");
-    const noCone = (r, key) => {
-      const c = r.classes.filter((k) => k !== "traffic_cone");
-      return mean(c.map((k) => r[key][k]));
-    };
     const anchorScenes = Object.keys(S.anchor).sort();
     const towns = ["Town10HD_Opt", "Town12", "Town15"];
     html(`<section class="card">${head("h3", "3. Chọn bản đồ khớp hơn thì bản sao tốt hơn", `Batch chính chạy trên Town10. Thử lại 3 cảnh trên Town12 (bản đồ lớn, nhiều kiểu đường hơn), giữ nguyên mọi thứ khác. Cọc tiêu chỉ có ở cảnh 0103 với vài chục vật, nên AP của lớp này dao động mạnh; bỏ lớp đó đi, Town12 vẫn tốt hơn Town10 (chênh ${f(noCone(T12.all, "AP_real") - noCone(T12.all, "AP_sim"))} so với ${f(noCone(T10.all, "AP_real") - noCone(T10.all, "AP_sim"))}).`)}
