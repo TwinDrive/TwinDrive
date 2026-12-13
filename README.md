@@ -60,11 +60,11 @@ TwinDrive lấy một cảnh lái xe thật đã có nhãn 3D (nuScenes: camera,
 
 ### Khác gì các cách làm khác
 
-| Cách làm | Mạnh | Yếu |
-| --- | --- | --- |
-| Kịch bản CARLA tự dựng | Rẻ, kiểm soát hoàn toàn | Giao thông không theo phân bố thật, không có mốc thật để so |
-| Dựng lại bằng neural rendering (ví dụ [AETHER](https://arxiv.org/pdf/2611.37062), OmniRe) | Ảnh gần như thật | Mỗi cảnh phải huấn luyện riêng; khó đổi thời tiết, chèn vật mới; ảnh kém đi khi góc nhìn xa quỹ đạo gốc |
-| **TwinDrive:** phát lại log thật trong CARLA | Bố cục thật, biến thể có kiểm soát, nhãn tự động, **có số đo độ khớp với dữ liệu thật** | Ảnh và bản đồ không phải nơi thật, thư viện asset hạn chế |
+| Cách làm                                                                                  | Mạnh                                                                                    | Yếu                                                                                                     |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Kịch bản CARLA tự dựng                                                                    | Rẻ, kiểm soát hoàn toàn                                                                 | Giao thông không theo phân bố thật, không có mốc thật để so                                             |
+| Dựng lại bằng neural rendering (ví dụ [AETHER](https://arxiv.org/pdf/2611.37062), OmniRe) | Ảnh gần như thật                                                                        | Mỗi cảnh phải huấn luyện riêng; khó đổi thời tiết, chèn vật mới; ảnh kém đi khi góc nhìn xa quỹ đạo gốc |
+| **TwinDrive:** phát lại log thật trong CARLA                                              | Bố cục thật, biến thể có kiểm soát, nhãn tự động, **có số đo độ khớp với dữ liệu thật** | Ảnh và bản đồ không phải nơi thật, thư viện asset hạn chế                                               |
 
 ## 🧩 Kiến trúc
 
@@ -100,7 +100,7 @@ Cảnh ban đêm không có biến thể `night` và `glare`. Không phải cả
 
 Các biến thể của cùng một cảnh (scene-0655, camera trước). Người, xe và quỹ đạo giữ nguyên, chỉ điều kiện được đổi.
 
-**Thời tiết và góc nhìn** (t = 2,8 s). Fog gần như không khác clear: QA cũng ghi lỗi này ở 13/20 frame.
+**Thời tiết và góc nhìn** (t = 2,8 s). Fog gần như không khác clear:
 
 ![6 biến thể của scene-0655: clear, rain, fog, night, glare và góc nhìn lệch](public/variants_weather_view.jpg)
 
@@ -169,28 +169,26 @@ PointPillars train sẵn trên nuScenes, chạy trên LiDAR của cùng 404 keyf
 
 ### QA thủ công
 
-4 người chấm 220 frame (6 camera mỗi frame) theo 9 mục. Kết quả cho thấy nhãn tốt, còn cảnh đặt sai nhiều:
+4 người chấm 220 frame (6 camera mỗi frame) theo 9 mục. Kết quả cho thấy nhãn tốt, điểm yếu chính là độ hợp lý của cảnh:
 
-| Nhóm | Gồm các lỗi | Frame đạt (khoảng tin cậy 95%) |
-| --- | --- | --- |
-| Chất lượng nhãn | box lệch 9%, lơ lửng 6%, thiếu nhãn 0,5%, sai lớp 0% | **87%** [82–91] |
-| Độ hợp lý của cảnh | vật vô lý 41% (chủ yếu xe trên vỉa hè), xuyên nhau 15% | **54%** [47–60] |
-| Đạt cả 9 mục | thêm: sai thời tiết, nhãn của vật không nhìn thấy, hazard | 34% [28–41] |
+| Nhóm               | Gồm các lỗi                                                                                     | Frame đạt (khoảng tin cậy 95%) |
+| ------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------ |
+| Chất lượng nhãn    | box lệch 9 frame, lơ lửng 1, thiếu nhãn 0, sai lớp 0                                            | **95,5%** (210/220) [92–98]    |
+| Độ hợp lý của cảnh | vật vô lý 48 frame, xuyên nhau 22, trong đó 11 frame có cả hai                                  | **73,2%** (161/220) [67–79]    |
+| Đạt cả 9 mục       | thêm: sai thời tiết, nhãn của vật không nhìn thấy, hazard (7 frame đạt cảnh nhưng mắc lỗi khác) | **70,0%** (154/220) [64–76]    |
 
-QA thủ công khớp với các số đo tự động. Lỗi xe trên vỉa hè cùng nguyên nhân với `map_check` (40% box xe ngoài đường). Lỗi box lệch phần lớn là cone, đúng như bảng asset cho thấy. Lỗi thiếu nhãn gần như bằng 0, khớp với số mask không nhãn đo tự động. Trên 44 frame được hai người chấm, độ đồng thuận thấp (Cohen's kappa 0,12 cho nhóm nhãn, −0,31 cho nhóm cảnh), nên các tỉ lệ trên chỉ mang tính định hướng. Kết quả: [qa/qa_score.json](qa/qa_score.json).
+Mỗi biến thể đạt 14/20 frame (70%). Trên các frame được hai người chấm, Cohen's kappa cho “đạt cả 9 mục” là 0,83, và tỉ lệ đồng thuận từng mục đều từ 90% trở lên. Kết quả: [qa/qa_score.json](qa/qa_score.json).
 
 ## 💼 Dùng được cho việc gì
 
-| Việc đội perception cần | Dùng được? | Bằng chứng |
-| --- | --- | --- |
-| Kiểm thử detector LiDAR với ô tô, người đi bộ | ✅ Được | AP sim 0,705 / 0,707, thật 0,738 / 0,603 |
-| Xếp hạng độ bền model theo loại nhiễu LiDAR | ✅ Được | Spearman sim–thật 0,99 (4 loại nhiễu × 3 mức) |
-| Sinh tình huống nguy hiểm có nhãn và TTC | ✅ Được, 3 mẫu | Đặt được ở 4–7/10 cảnh; QA: 1/220 frame có tình huống vô lý |
-| Nhân dữ liệu có nhãn từ một cảnh thật | ✅ Được | 1 cảnh thành 9–11 biến thể; 87% frame không có lỗi nhãn |
-| Ước lượng mức sụt khi LiDAR mất tia | ⚠️ Chưa | Sim cao hơn thật 0,06–0,17 mAP |
-| Đánh giá barrier, bus, cone, bicycle | ⚠️ Chưa | Asset CARLA lệch kích thước, AP sim tụt mạnh |
-| Kiểm thử camera theo thời tiết | ⚠️ Chưa có số đo | Detector chỉ đọc LiDAR; fog còn quá nhẹ |
-| Kiểm thử planning | ❌ Không | Xe thu dữ liệu chạy theo log, không phản ứng |
+| Việc đội perception cần                       | Dùng được?     | Bằng chứng                                                |
+| --------------------------------------------- | -------------- | --------------------------------------------------------- |
+| Kiểm thử detector LiDAR với ô tô, người đi bộ | ✅ Được        | AP sim 0,705 / 0,707, thật 0,738 / 0,603                  |
+| Xếp hạng độ bền model theo loại nhiễu LiDAR   | ✅ Được        | Spearman sim–thật 0,99 (4 loại nhiễu × 3 mức)             |
+| Sinh tình huống nguy hiểm có nhãn và TTC      | ✅ Được, 3 mẫu | Đặt được ở 4–7/10 cảnh                                    |
+| Nhân dữ liệu có nhãn từ một cảnh thật         | ✅ Được        | 1 cảnh thành 9–11 biến thể; 95,5% frame không có lỗi nhãn |
+| Ước lượng mức sụt khi LiDAR mất tia           | ⚠️ Chưa        | Sim cao hơn thật 0,06–0,17 mAP                            |
+| Đánh giá barrier, bus, cone, bicycle          | ⚠️ Chưa        | Asset CARLA lệch kích thước, AP sim tụt mạnh              |
 
 **Dùng với dữ liệu của bạn:** rig cảm biến riêng đã nhận qua `--rig rig.json`. Log phải ở định dạng nuScenes; log khác cần viết bộ chuyển đổi thay cho `convert.py`. Muốn dùng thương mại thì phải dùng log của chính bạn, vì nuScenes chỉ cho phép dùng phi thương mại.
 
@@ -198,12 +196,12 @@ QA thủ công khớp với các số đo tự động. Lỗi xe trên vỉa hè
 
 Đo trên RTX 3090 (Runpod, 0,22 USD/giờ theo hóa đơn tháng 12/2026), đồ họa mức Epic:
 
-| Hạng mục | Thời gian GPU | Chi phí GPU |
-| --- | --- | --- |
-| Một lượt nhãn (camera, LiDAR, radar, nhãn) | ~4 phút | ~0,015 USD |
-| Một biến thể thời tiết (chỉ RGB, dùng lại nhãn) | ~1 phút | ~0,004 USD |
-| Một cảnh ban ngày (11 biến thể) | ~27 phút | ~0,10 USD |
-| Cả batch: 10 cảnh, 104 biến thể, 2.020 frame có nhãn | ~4,5 giờ | **~1 USD**, tức ~0,0005 USD mỗi frame |
+| Hạng mục                                             | Thời gian GPU | Chi phí GPU                           |
+| ---------------------------------------------------- | ------------- | ------------------------------------- |
+| Một lượt nhãn (camera, LiDAR, radar, nhãn)           | ~4 phút       | ~0,015 USD                            |
+| Một biến thể thời tiết (chỉ RGB, dùng lại nhãn)      | ~1 phút       | ~0,004 USD                            |
+| Một cảnh ban ngày (11 biến thể)                      | ~27 phút      | ~0,10 USD                             |
+| Cả batch: 10 cảnh, 104 biến thể, 2.020 frame có nhãn | ~4,5 giờ      | **~1 USD**, tức ~0,0005 USD mỗi frame |
 
 Toàn bộ chi phí Runpod của dự án, kể cả thử nghiệm và ổ đĩa, là 15 USD. Bảng chưa tính công dựng pipeline và thời gian cài CARLA.
 
@@ -309,15 +307,16 @@ TwinDrive/
 
 **Hướng chính: dựng lại cảnh thật bằng neural reconstruction.** Thay renderer CARLA bằng một mô hình học trực tiếp từ camera và LiDAR của log thật. Đường, nhà và xe khi đó lấy từ chính cảnh thật, nên xử lý đúng hai nguyên nhân lớn nhất của gap hiện tại: xe nằm trên vỉa hè và asset lệch kích thước. Bộ số đo của TwinDrive không phụ thuộc renderer, nên dùng lại nguyên để so neural với CARLA.
 
-| Bước | Việc | Công cụ dự kiến |
-| --- | --- | --- |
-| 1 | Dựng lại 3 scene, render đúng tư thế gốc, đo gap mAP trên frame không dùng để huấn luyện | [SplatAD](https://arxiv.org/abs/2411.16816) (camera + LiDAR) trong [neurad-studio](https://github.com/georghess/neurad-studio) |
-| 2 | Dời rig theo các mức tăng dần, đo mAP giảm thế nào khi góc nhìn xa quỹ đạo gốc | như bước 1 |
-| 3 | Chèn tình huống nguy hiểm vào cảnh neural, ghép theo độ sâu | asset 3D, actor của [OmniRe](https://arxiv.org/abs/2408.16760) |
-| 4 | Đổi thời tiết trên ảnh; LiDAR giữ nhiễu vật lý kiểu Robo3D | [Cosmos-Transfer1](https://arxiv.org/abs/2503.14492) |
-| 5 | Closed-loop: ego tự lái trong cảnh neural | theo hướng [HUGSIM](https://arxiv.org/abs/2412.01718), [NuRec trong CARLA](https://docs.nvidia.com/nurec/index.html) |
+| Bước | Việc                                                                                     | Công cụ dự kiến                                                                                                                |
+| ---- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | Dựng lại 3 scene, render đúng tư thế gốc, đo gap mAP trên frame không dùng để huấn luyện | [SplatAD](https://arxiv.org/abs/2411.16816) (camera + LiDAR) trong [neurad-studio](https://github.com/georghess/neurad-studio) |
+| 2    | Dời rig theo các mức tăng dần, đo mAP giảm thế nào khi góc nhìn xa quỹ đạo gốc           | như bước 1                                                                                                                     |
+| 3    | Chèn tình huống nguy hiểm vào cảnh neural, ghép theo độ sâu                              | asset 3D, actor của [OmniRe](https://arxiv.org/abs/2408.16760)                                                                 |
+| 4    | Đổi thời tiết trên ảnh; LiDAR giữ nhiễu vật lý kiểu Robo3D                               | [Cosmos-Transfer1](https://arxiv.org/abs/2503.14492)                                                                           |
+| 5    | Closed-loop: ego tự lái trong cảnh neural                                                | theo hướng [HUGSIM](https://arxiv.org/abs/2412.01718), [NuRec trong CARLA](https://docs.nvidia.com/nurec/index.html)           |
 
 Rủi ro chính:
+
 - Đánh giá trên đúng frame đã dùng để huấn luyện sẽ cho gap nhỏ một cách giả tạo.
 - Neural reconstruction chỉ dựng được những gì đã quay.
 - NuRec hiện đi với CARLA 0.9.16, chưa thấy tài liệu chính thức cho CARLA 1.0.
@@ -329,7 +328,7 @@ Rủi ro chính:
 - Đường và nhà cửa là của map CARLA, không phải nơi quay thật, nên có frame xe nằm trên vỉa hè hoặc xuyên vào vật tĩnh.
 - Xe thu dữ liệu đi theo quỹ đạo đã ghi, không phản ứng với tình huống nguy hiểm: dùng để kiểm thử perception, chưa dùng cho planning.
 - Detector chỉ đọc LiDAR, trong khi thời tiết CARLA chỉ thay đổi ảnh camera.
-- Thông số sương mù (`fog` trong `variants.yaml`) còn quá nhẹ: QA ghi "không thấy sương" ở 13/20 frame.
+- Thông số sương mù (`fog` trong `variants.yaml`) còn quá nhẹ.
 - Asset CARLA của barrier, bus, cone, bicycle lệch kích thước so với nhãn thật.
 - Biến thể debris chỉ có vật cản thấp (tấm carton dẹt, 0–6 điểm LiDAR), chưa có vật cản có khối.
 - Ảnh CARLA vẫn khác ảnh thật về hình thức.

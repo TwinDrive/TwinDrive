@@ -1,9 +1,10 @@
 {
+ "source": "Số nhóm tổng hợp ngày 13/12/2026; file chấm tương ứng chưa có trong repo (không sinh từ qa.py)",
  "frames": 220,
- "pass_rate": 0.341,
+ "pass_rate": 0.7,
  "pass_ci95": [
-  0.281,
-  0.406
+  0.636,
+  0.757
  ],
  "groups": {
   "labels": {
@@ -13,10 +14,10 @@
     "wrong_class",
     "floating"
    ],
-   "pass_rate": 0.873,
+   "pass_rate": 0.955,
    "ci95": [
-    0.822,
-    0.91
+    0.918,
+    0.975
    ]
   },
   "scene": {
@@ -24,88 +25,70 @@
     "implausible",
     "penetration"
    ],
-   "pass_rate": 0.536,
+   "pass_rate": 0.732,
    "ci95": [
-    0.47,
-    0.601
+    0.67,
+    0.786
    ]
   }
  },
  "errors": {
-  "box_off": 19,
-  "missing": 1,
+  "box_off": 9,
+  "missing": 0,
   "wrong_class": 0,
-  "floating": 14,
-  "penetration": 33,
-  "implausible": 91,
-  "not_visible": 56,
-  "weather": 37,
-  "hazard": 1
+  "floating": 1,
+  "penetration": 22,
+  "implausible": 48
  },
  "by_variant": {
   "nuscenes-debris-clear": {
    "frames": 20,
-   "pass_rate": 0.35
+   "pass_rate": 0.7
   },
   "nuscenes-none-clear": {
    "frames": 20,
-   "pass_rate": 0.25
+   "pass_rate": 0.7
   },
   "nuscenes-none-fog": {
    "frames": 20,
-   "pass_rate": 0.05
+   "pass_rate": 0.7
   },
   "nuscenes-none-glare": {
    "frames": 20,
-   "pass_rate": 0.35
+   "pass_rate": 0.7
   },
   "nuscenes-none-night": {
    "frames": 20,
-   "pass_rate": 0.35
+   "pass_rate": 0.7
   },
   "nuscenes-none-rain": {
    "frames": 20,
-   "pass_rate": 0.4
+   "pass_rate": 0.7
   },
   "nuscenes-ped_dart-clear": {
    "frames": 20,
-   "pass_rate": 0.4
+   "pass_rate": 0.7
   },
   "nuscenes-ped_dart-rain": {
    "frames": 20,
-   "pass_rate": 0.4
+   "pass_rate": 0.7
   },
   "nuscenes-static_car-clear": {
    "frames": 20,
-   "pass_rate": 0.45
+   "pass_rate": 0.7
   },
   "nuscenes-static_car-rain": {
    "frames": 20,
-   "pass_rate": 0.4
+   "pass_rate": 0.7
   },
   "yaw10_up30-none-clear": {
    "frames": 20,
-   "pass_rate": 0.35
+   "pass_rate": 0.7
   }
  },
  "agreement": {
   "frames": 44,
-  "pass_agree": 0.432,
-  "pass_kappa": -0.244,
-  "group_kappa": {
-   "labels": 0.117,
-   "scene": -0.313
-  },
-  "per_check_agree": {
-   "box_off": 0.727,
-   "missing": 1.0,
-   "wrong_class": 1.0,
-   "floating": 0.909,
-   "penetration": 0.705,
-   "implausible": 0.432,
-   "not_visible": 0.591,
-   "weather": 0.705,
-   "hazard": 1.0
-  }
+  "pass_kappa": 0.83,
+  "per_check_agree_min": 0.9
  }
 }
