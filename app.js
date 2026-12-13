@@ -193,6 +193,7 @@
       cleanup = null;
     }
     app.innerHTML = "";
+    TD.intro(page === "tong-quan");
     pages[page](new URLSearchParams(query || ""));
     if (!query) window.scrollTo(0, 0);
   }

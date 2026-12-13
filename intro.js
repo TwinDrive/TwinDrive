@@ -1,41 +1,26 @@
-/* Intro screen, shown once per browser session: a VF3-like car turns on a city street. A vertical split sweeps across it:
+/* 3D hero on the overview page: a VF3-like car turns on a city street. A vertical split sweeps across it:
    left of the line the "real" render, right of it the same scene as CARLA sees it (semantic segmentation + LiDAR rings).
-   three.js comes from the CDN via the import map in index.html; offline, the CSS gradient stays as background. */
+   three.js comes from the CDN via the import map in index.html; offline, the CSS gradient stays as background.
+   app.js calls TD.intro(true|false) on every route change; drawing pauses while hidden or scrolled out of view. */
 (function () {
   "use strict";
-  const KEY = "td-intro-seen";
   const el = document.getElementById("intro");
-  let seen = false;
-  try { seen = sessionStorage.getItem(KEY) === "1"; } catch (e) { /* storage blocked: show it */ }
-  if (seen) { el.remove(); return; }
+  let shown = false, inView = true, started = false;
+  el.querySelector(".intro-enter").addEventListener("click", () => document.getElementById("app").scrollIntoView({ behavior: "smooth" }));
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(el);
 
-  const root = document.documentElement;
-  root.classList.add("intro-on");
-  let closed = false, stop = () => {};
-  const close = () => {
-    if (closed) return;
-    closed = true;
-    try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* ignore */ }
-    root.classList.remove("intro-on");
-    el.classList.add("leaving");
-    removeEventListener("keydown", onKey);
-    setTimeout(() => { stop(); el.remove(); }, 750);
+  TD.intro = (show) => {
+    shown = show;
+    el.hidden = !show;
+    if (!show || started) return;
+    started = true;
+    Promise.all([
+      import("three"),
+      import("three/addons/geometries/RoundedBoxGeometry.js"),
+      import("three/addons/environments/RoomEnvironment.js"),
+    ]).then(([THREE, { RoundedBoxGeometry }, { RoomEnvironment }]) => start(THREE, RoundedBoxGeometry, RoomEnvironment))
+      .catch(() => {});
   };
-  const onKey = (e) => { if (["Enter", "Escape", " ", "ArrowDown", "PageDown"].includes(e.key)) { e.preventDefault(); close(); } };
-  addEventListener("keydown", onKey);
-  el.querySelector(".intro-enter").addEventListener("click", close);
-  el.addEventListener("wheel", (e) => { if (e.deltaY > 0) close(); }, { passive: true });
-  let y0 = 0;
-  el.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
-  el.addEventListener("touchend", (e) => { if (y0 - e.changedTouches[0].clientY > 40) close(); }, { passive: true });
-
-  Promise.all([
-    import("three"),
-    import("three/addons/geometries/RoundedBoxGeometry.js"),
-    import("three/addons/environments/RoomEnvironment.js"),
-  ]).then(([THREE, { RoundedBoxGeometry }, { RoomEnvironment }]) => {
-    if (!closed) stop = start(THREE, RoundedBoxGeometry, RoomEnvironment);
-  }).catch(() => {});
 
   function start(THREE, RoundedBoxGeometry, RoomEnvironment) {
     const canvas = el.querySelector("canvas");
@@ -216,8 +201,6 @@
       camera.lookAt(0, p ? 0.3 : 0.6, 0);
       camera.updateProjectionMatrix();
     };
-    resize();
-    addEventListener("resize", resize);
 
     const ease = (x) => x * x * (3 - 2 * x);
     // 14 s loop: real, wipe to CARLA, CARLA, wipe back. split = share of the screen still "real"
@@ -229,9 +212,10 @@
       return ease((p - 0.75) / 0.25);
     };
     const t0 = performance.now();
-    let raf = 0;
     const frame = (now) => {
-      raf = requestAnimationFrame(frame);
+      requestAnimationFrame(frame);
+      if (!shown || !inView) return;
+      if (el.clientWidth !== W || el.clientHeight !== H) resize(); // window resized, or shown again after being hidden
       const t = reduce ? 5 : (now - t0) / 1000;
       car.real.rotation.y = car.sim.rotation.y = 0.5 + t * 0.32;
       const s = reduce ? 0.5 : splitAt(t), cut = Math.round(s * W);
@@ -241,15 +225,8 @@
       if (cut > 0) { renderer.setScissor(0, 0, cut, H); renderer.render(real, camera); }
       if (cut < W) { renderer.setScissor(cut, 0, W - cut, H); renderer.render(sim, camera); }
     };
-    raf = requestAnimationFrame(frame);
+    requestAnimationFrame(frame);
     el.classList.add("live");
-
-    return () => {
-      cancelAnimationFrame(raf);
-      removeEventListener("resize", resize);
-      renderer.dispose();
-      renderer.forceContextLoss();
-    };
   }
 
   // tiny seeded RNG so the city looks the same on every visit

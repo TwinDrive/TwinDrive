@@ -237,11 +237,10 @@ footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 40px; color: var(--i
 .view .vh { gap: 10px; }
 .view .vh span { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
-/* intro screen (intro.js): fixed over the page until dismissed, once per session */
-.intro-on, .intro-on body { overflow: hidden; }
-.intro { position: fixed; inset: 0; margin: 0; z-index: 100; overflow: hidden; color: #fff;
-  background: radial-gradient(120% 90% at 50% 40%, #2b4c86, #0a1430); transition: transform .75s cubic-bezier(.7, 0, .2, 1); }
-.intro.leaving { transform: translateY(-100%); }
+/* 3D hero (intro.js): full-width block under the top bar, overview page only */
+.intro { position: relative; isolation: isolate; height: calc(100svh - 58px); min-height: 520px; margin: 0; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 90% at 50% 40%, #2b4c86, #0a1430); }
+#app { scroll-margin-top: 58px; }
 .intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .8s; }
 .intro.live canvas { opacity: 1; }
 .intro::after { content: ""; position: absolute; inset: 0; pointer-events: none;
