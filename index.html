@@ -6,8 +6,29 @@
 <title>TwinDrive: bản sao số của cảnh lái xe thật</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300&display=swap&text=twindrve">
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
 <body>
+<section class="intro" id="intro" aria-label="Giới thiệu TwinDrive">
+  <canvas aria-hidden="true"></canvas>
+  <div class="intro-split" aria-hidden="true"><span class="l">Đời thật</span><span class="r">CARLA</span></div>
+  <div class="intro-top">
+    <span class="intro-tag">nuScenes&nbsp;→&nbsp;CARLA</span>
+    <div class="intro-pitch">
+      <h2>Cảnh lái xe thật, dựng lại trong mô phỏng</h2>
+      <p>Mỗi cảnh nuScenes được tái tạo trong CARLA, đổi thời tiết và tình huống, rồi đo detector LiDAR lệch bao nhiêu giữa thật và sim.</p>
+      <button class="intro-enter" type="button"><span aria-hidden="true">✦</span> Vào trang</button>
+    </div>
+  </div>
+  <p class="intro-word" aria-hidden="true"><span class="g">twin</span><br>drive<span class="spark">✦</span></p>
+  <span class="intro-spark" style="left:12%;top:30%" aria-hidden="true">✦</span>
+  <span class="intro-spark" style="left:70%;top:62%" aria-hidden="true">✦</span>
+  <div class="intro-scroll">Cuộn<br>xuống</div>
+</section>
+<script src="intro.js"></script>
 <header class="topbar">
   <div class="inner">
     <a class="brand" href="#/tong-quan"><img src="img/name.png" alt="TwinDrive"> <span>bản sao số của cảnh lái xe thật</span></a>

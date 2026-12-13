@@ -236,3 +236,39 @@ footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 40px; color: var(--i
 .view .vh b { white-space: nowrap; }
 .view .vh { gap: 10px; }
 .view .vh span { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* intro screen (intro.js): fixed over the page until dismissed, once per session */
+.intro-on, .intro-on body { overflow: hidden; }
+.intro { position: fixed; inset: 0; margin: 0; z-index: 100; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 90% at 50% 40%, #2b4c86, #0a1430); transition: transform .75s cubic-bezier(.7, 0, .2, 1); }
+.intro.leaving { transform: translateY(-100%); }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .8s; }
+.intro.live canvas { opacity: 1; }
+.intro::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(5, 10, 25, .6), transparent 45%), linear-gradient(to bottom, rgba(5, 10, 25, .45), transparent 28%); }
+.intro-split { position: absolute; top: 0; bottom: 0; left: var(--split, 100%); z-index: 1; pointer-events: none;
+  border-left: 1px solid rgba(255, 255, 255, .9); box-shadow: 1px 0 0 rgba(0, 0, 0, .3); }
+.intro:not(.live) .intro-split { display: none; }
+.intro-split span { position: absolute; top: 46%; padding: 4px 10px; border-radius: 999px; background: rgba(8, 14, 30, .55);
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.intro-split .l { right: 12px; }
+.intro-split .r { left: 12px; }
+.intro-top { position: absolute; top: 22px; left: 28px; right: 28px; z-index: 2; display: flex; justify-content: space-between; gap: 24px; font-size: 13px; }
+.intro-tag { opacity: .85; }
+.intro-pitch { max-width: 330px; }
+.intro-pitch h2 { font-size: clamp(20px, 2.1vw, 27px); font-weight: 500; line-height: 1.15; margin: 0 0 10px; }
+.intro-pitch p { font-size: 13px; color: rgba(255, 255, 255, .8); margin: 0 0 12px; }
+.intro-enter { display: inline-flex; gap: 8px; align-items: center; padding: 6px 0; border: 0; background: none; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.intro-enter:hover { text-decoration: underline; }
+.intro-enter:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+.intro-word { position: absolute; left: 22px; bottom: 14px; z-index: 2; margin: 0; pointer-events: none;
+  font: 300 clamp(72px, 15.5vw, 250px)/.86 "Unbounded", "Segoe UI", sans-serif; letter-spacing: -.045em; text-shadow: 0 4px 30px rgba(0, 0, 0, .25); }
+.intro-word .g { color: #2fd76b; }
+.intro-word .spark { font-size: .32em; vertical-align: .15em; margin-left: .1em; }
+.intro-spark { position: absolute; z-index: 2; font-size: 18px; color: #a9c4ff; pointer-events: none; }
+.intro-scroll { position: absolute; right: 28px; bottom: 24px; z-index: 2; font-size: 12px; line-height: 1.3; opacity: .85; }
+@media (max-width: 640px) {
+  .intro-top { flex-direction: column; left: 18px; right: 18px; }
+  .intro-word { left: 14px; }
+  .intro-scroll { right: 18px; }
+}
