@@ -1014,7 +1014,7 @@
       <li>Mô hình 3D của CARLA ít và lệch kích thước, rõ nhất ở rào chắn và xe buýt.</li>
       <li>Xe được nâng theo độ cao mặt đường nhưng chưa nghiêng theo dốc.</li>
       <li>Ba cảnh không đặt được vật nguy hiểm vì xe ego đứng yên.</li>
-      <li>Hai người chấm cùng phiếu đồng thuận thấp, nên tỉ lệ đạt của QA thủ công chỉ mang tính định hướng.</li></ul></section>`);
+      <li>Số QA thủ công là số nhóm tổng hợp; file chấm tương ứng chưa có trong repo nên chưa tái lập được.</li></ul></section>`);
     html(`<section class="card"><h3>Chạy lại</h3><p class="muted" style="font-size:13.5px">Cần máy có GPU chạy CARLA 1.0 và dữ liệu nuScenes mini. Các bước chính:</p>
       <pre style="background:var(--line-2);padding:12px;border-radius:8px;overflow-x:auto;font-size:13px;margin:0"><code style="background:none;padding:0">python anchor_search.py ...        # chọn chỗ trên bản đồ
 python export.py ...               # phát lại mọi cảnh × mọi biến thể, ghi cảm biến và nhãn
@@ -1044,7 +1044,8 @@ python web_export.py --dataroot /workspace/data/nuscenes --out out/p5v2 --web we
       <li>Số đo tự động không bắt được mọi lỗi, nên cần người xem. Mỗi phiếu là 6 ảnh camera của một khung, vẽ sẵn nhãn 3D.</li>
       <li>${Q.frames} khung, chia đều ${Object.keys(Q.by_variant).length} loại biến thể (mỗi loại ${Object.values(Q.by_variant)[0].frames} khung), trộn các cảnh.</li>
       <li>4 người chấm, mỗi khung một người chấm chính.${Q.agreement ? ` ${Q.agreement.frames} khung (20%) có thêm người thứ hai chấm lại để đo độ đồng thuận.` : ""}</li>
-      <li>Nhãn được giữ vẽ bằng mặt nạ màu và hộp 3D; nhãn bị lọc vẽ bằng khung đỏ mảnh (không tính là lỗi).</li></ul>` : ""));
+      <li>Nhãn được giữ vẽ bằng mặt nạ màu và hộp 3D; nhãn bị lọc vẽ bằng khung đỏ mảnh (không tính là lỗi).</li>
+      <li>${Q.source}.</li></ul>` : ""));
     if (!Q) {
       html(`<div class="note warn">Chưa có kết quả QA trong <code>data/summary.js</code>. Chạy <code>qa.py merge</code> rồi <code>web_export.py --summary</code>.</div>`);
       return;
@@ -1061,10 +1062,11 @@ python web_export.py --dataroot /workspace/data/nuscenes --out out/p5v2 --web we
     html(`<section class="card">${head("h3", "Lỗi theo từng mục", `Tỉ lệ khung có lỗi đó trong ${Q.frames} khung. Một khung có thể có nhiều lỗi.${A ? " Cột cuối: tỉ lệ khung mà hai người chấm ghi giống nhau cho mục đó." : ""}`)}
       <div class="table-wrap"><table><thead><tr><th>Mục</th><th>Nhóm</th><th class="num">Khung lỗi</th><th style="width:30%">Tỉ lệ</th>${A ? '<th class="num">Hai người ghi giống</th>' : ""}</tr></thead><tbody>
       ${Object.entries(QA_CHECK).map(([k, [name, what, g]]) => {
+        if (Q.errors[k] === undefined) return ""; // chưa có số cho mục này
         const e = Q.errors[k] / Q.frames;
         return `<tr><td><b>${name}</b> ${info(what)}</td><td style="font-size:13px">${QA_GROUP[g]}</td>
           <td class="num">${Q.errors[k]}</td><td>${meter(e, e >= 0.15 ? "bad" : e >= 0.05 ? "warn" : "")} ${pct(e * 100, 1)}</td>
-          ${A ? `<td class="num">${pct(A.per_check_agree[k] * 100, 0)}</td>` : ""}</tr>`;
+          ${A ? `<td class="num">≥ ${pct(A.per_check_agree_min * 100, 0)}</td>` : ""}</tr>`;
       }).join("")}
       </tbody></table></div></section>`);
 
@@ -1078,18 +1080,16 @@ python web_export.py --dataroot /workspace/data/nuscenes --out out/p5v2 --web we
       <div class="table-wrap"><table><thead><tr><th>Biến thể</th><th class="num">Khung</th><th style="width:40%">Đạt cả 9 mục</th></tr></thead><tbody>
       ${vs.map(([v, r]) => `<tr><td><a href="#/kham-pha?v=${v}">${vlabel(v)}</a></td><td class="num">${r.frames}</td><td>${meter(r.pass_rate, "good")} ${pct(r.pass_rate * 100, 0)}</td></tr>`).join("")}
       </tbody></table></div>
-      <div class="note warn" style="margin-top:12px">${ICON.fog} Sương mù gần như không hiện trong ảnh. ${info('Thông số <code>fog</code> trong <code>variants.yaml</code> còn quá nhẹ, nên biến thể này trượt mục "sai thời tiết" ở phần lớn khung.')}</div></section>`);
+      <div class="note warn" style="margin-top:12px">${ICON.fog} Sương mù gần như không hiện trong ảnh. ${info('Thông số <code>fog</code> trong <code>variants.yaml</code> còn quá nhẹ.')}</div></section>`);
 
     html(`<section class="grid g2">
-      <div class="card"><h3>Khớp với số đo tự động</h3><ul style="padding-left:20px;margin:0;color:var(--ink-2)">
+      <div class="card"><h3>Đối chiếu với số đo tự động</h3><ul style="padding-left:20px;margin:0;color:var(--ink-2)">
         <li><b>Xe trên vỉa hè</b> ↔ bản đồ không khớp ${info('Đường CARLA chỉ gần giống đường thật, nhiều hộp xe rơi ra ngoài làn. Xem <a href="#/vi-sao">Vì sao sim khác thật</a>.')}</li>
-        <li><b>Box lệch</b> ↔ mô hình 3D sai cỡ ${info("Phần lớn là cọc tiêu, đúng lớp có mô hình 3D lệch kích thước nhiều.")}</li>
-        <li><b>Thiếu nhãn ≈ 0</b> ↔ không có vật thiếu nhãn ${info("Số đo tự động cũng cho thấy gần như không có vùng pixel của vật nào mà thiếu nhãn.")}</li></ul></div>
-      ${A ? `<div class="card">${head("h3", "Độ tin cậy của chính QA", `Đo trên ${A.frames} khung được hai người chấm. Cohen's kappa: 1 là đồng ý hoàn toàn, 0 là chỉ ngang mức ngẫu nhiên. Người chấm hiểu khác nhau về "vô lý" và "nhìn thấy" (hai mục này có tỉ lệ ghi giống thấp nhất).`)}
-        <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-          <div class="stat"><div class="v">${f(A.group_kappa.labels, 2)}</div><div class="l">kappa nhóm nhãn</div></div>
-          <div class="stat"><div class="v">${f(A.group_kappa.scene, 2)}</div><div class="l">kappa nhóm cảnh</div></div></div>
-        <div class="note warn" style="margin-top:12px">Đồng thuận thấp: các tỉ lệ trên chỉ mang tính định hướng.</div></div>` : ""}
+        <li><b>Box lệch</b> ↔ mô hình 3D sai cỡ</li>
+        <li><b>Thiếu nhãn = 0</b> ↔ không có vật thiếu nhãn ${info("Số đo tự động cũng cho thấy gần như không có vùng pixel của vật nào mà thiếu nhãn.")}</li></ul></div>
+      ${A ? `<div class="card">${head("h3", "Độ tin cậy của chính QA", `Đo trên ${A.frames} khung được hai người chấm. Cohen's kappa: 1 là đồng ý hoàn toàn, 0 là chỉ ngang mức ngẫu nhiên.`)}
+        <div class="stats" style="grid-template-columns:minmax(0,1fr)">
+          <div class="stat"><div class="v">${f(A.pass_kappa, 2)}</div><div class="l">kappa “đạt cả 9 mục”</div></div></div></div>` : ""}
     </section>`);
   }
 
