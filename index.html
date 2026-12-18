@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TwinDrive: bản sao số của cảnh lái xe thật</title>
+<title data-en="TwinDrive: a digital twin of real driving scenes">TwinDrive: bản sao số của cảnh lái xe thật</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300&display=swap&text=twindrve">
@@ -14,35 +14,39 @@
 <body>
 <header class="topbar">
   <div class="inner">
-    <a class="brand" href="#/tong-quan"><img src="img/name.png" alt="TwinDrive"> <span>bản sao số của cảnh lái xe thật</span></a>
+    <a class="brand" href="#/tong-quan"><img src="img/name.png" alt="TwinDrive"> <span data-en="a digital twin of real driving scenes">bản sao số của cảnh lái xe thật</span></a>
     <nav class="nav" id="nav">
-      <a href="#/tong-quan" data-page="tong-quan"><span class="num">1</span>Tổng quan</a>
-      <a href="#/kham-pha" data-page="kham-pha"><span class="num">2</span>Khám phá scene</a>
-      <a href="#/danh-gia" data-page="danh-gia"><span class="num">3</span>Đánh giá</a>
-      <a href="#/vi-sao" data-page="vi-sao"><span class="num">4</span>Vì sao sim khác thật</a>
-      <a href="#/phuong-phap" data-page="phuong-phap"><span class="num">5</span>Phương pháp</a>
-      <a href="#/qa" data-page="qa"><span class="num">6</span>QA thủ công</a>
+      <a href="#/tong-quan" data-page="tong-quan"><span class="num">1</span><span data-en="Overview">Tổng quan</span></a>
+      <a href="#/kham-pha" data-page="kham-pha"><span class="num">2</span><span data-en="Explore scenes">Khám phá scene</span></a>
+      <a href="#/danh-gia" data-page="danh-gia"><span class="num">3</span><span data-en="Evaluation">Đánh giá</span></a>
+      <a href="#/vi-sao" data-page="vi-sao"><span class="num">4</span><span data-en="Why sim differs">Vì sao sim khác thật</span></a>
+      <a href="#/phuong-phap" data-page="phuong-phap"><span class="num">5</span><span data-en="Method">Phương pháp</span></a>
+      <a href="#/qa" data-page="qa"><span class="num">6</span><span data-en="Manual QA">QA thủ công</span></a>
     </nav>
+    <div class="lang" id="lang" role="group" aria-label="Ngôn ngữ / Language">
+      <button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+      <button type="button" data-lang="vi" aria-label="Tiếng Việt" aria-pressed="true">VI</button>
+    </div>
   </div>
 </header>
-<section class="intro" id="intro" hidden aria-label="Giới thiệu TwinDrive">
+<section class="intro" id="intro" hidden aria-label="TwinDrive">
   <canvas aria-hidden="true"></canvas>
-  <div class="intro-split" aria-hidden="true"><span class="l">Đời thật</span><span class="r">CARLA</span></div>
+  <div class="intro-split" aria-hidden="true"><span class="l" data-en="Real">Đời thật</span><span class="r">CARLA</span></div>
   <div class="intro-top">
     <span class="intro-tag">nuScenes&nbsp;→&nbsp;CARLA</span>
     <div class="intro-pitch">
-      <h2>Cảnh lái xe thật, dựng lại trong mô phỏng</h2>
-      <p>Mỗi cảnh nuScenes được tái tạo trong CARLA, đổi thời tiết và tình huống, rồi đo detector LiDAR lệch bao nhiêu giữa thật và sim.</p>
-      <button class="intro-enter" type="button"><span aria-hidden="true">✦</span> Xem chi tiết</button>
+      <h2 data-en="Real driving scenes, rebuilt in simulation">Cảnh lái xe thật, dựng lại trong mô phỏng</h2>
+      <p data-en="Each nuScenes scene is recreated in CARLA with different weather and hazards, then we measure how far a LiDAR detector drifts between real and sim.">Mỗi cảnh nuScenes được tái tạo trong CARLA, đổi thời tiết và tình huống, rồi đo detector LiDAR lệch bao nhiêu giữa thật và sim.</p>
+      <button class="intro-enter" type="button"><span aria-hidden="true">✦</span> <span data-en="See details">Xem chi tiết</span></button>
     </div>
   </div>
   <p class="intro-word" aria-hidden="true"><span class="g">twin</span><br>drive<span class="spark">✦</span></p>
   <span class="intro-spark" style="left:12%;top:30%" aria-hidden="true">✦</span>
   <span class="intro-spark" style="left:70%;top:62%" aria-hidden="true">✦</span>
-  <div class="intro-scroll">Cuộn<br>xuống</div>
+  <div class="intro-scroll"><span data-en="Scroll">Cuộn</span><br><span data-en="down">xuống</span></div>
 </section>
 <main id="app"></main>
-<footer>
+<footer data-en="Source data: nuScenes v1.0-mini (Motional), non-commercial use only. Simulation: CARLA 1.0. Detector: PointPillars (mmdetection3d). The numbers on this site are read from the json files produced by the pipeline.">
   Dữ liệu gốc: nuScenes v1.0-mini (Motional), chỉ dùng phi thương mại. Mô phỏng: CARLA 1.0. Detector: PointPillars (mmdetection3d).
   Số liệu trên trang đọc từ các file json do pipeline sinh ra.
 </footer>

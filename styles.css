@@ -43,22 +43,29 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 
 /* top bar */
 .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-.topbar .inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; height: 58px; }
+.topbar .inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; height: 58px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 18px; white-space: nowrap; }
 .brand img { height: 20px; width: auto; display: block; }
 .brand span { font-weight: 400; font-size: 13px; color: var(--ink-3); }
 .brand { flex-shrink: 0; }
 .nav { display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0; }
-@media (max-width: 1180px) { .brand span { display: none; } }
+@media (max-width: 1400px) { .brand span { display: none; } }
 @media (max-width: 760px) {
   .topbar .inner { flex-wrap: wrap; height: auto; padding: 10px 16px 6px; gap: 6px; }
-  .nav { flex-basis: 100%; }
+  .nav { flex-basis: 100%; order: 1; }
+  .lang { margin-left: auto; }
 }
-.nav a { color: var(--ink-2); padding: 8px 12px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+.nav a { color: var(--ink-2); padding: 8px 10px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
 .nav a:hover { background: var(--line-2); text-decoration: none; }
 .nav a.active { background: var(--sim-soft); color: var(--sim); font-weight: 600; }
 .nav .num { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: var(--line); color: var(--ink-2); font-size: 11px; margin-right: 6px; }
 .nav a.active .num { background: var(--sim); color: #fff; }
+
+.lang { display: flex; flex-shrink: 0; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--line-2); }
+.lang button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border: 0; border-radius: 6px; background: none; color: var(--ink-3); cursor: pointer; }
+.lang button:hover { color: var(--ink); }
+.lang button[aria-pressed="true"] { background: var(--surface); color: var(--sim); box-shadow: var(--shadow); }
+.lang button:focus-visible { outline: 2px solid var(--sim); outline-offset: 1px; }
 
 main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
 .page-head { margin-bottom: 22px; }
