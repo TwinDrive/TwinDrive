@@ -1546,6 +1546,7 @@ TD.summary = {
   },
   qa: {
     source: "Số nhóm tổng hợp ngày 13/12/2026",
+    source_en: "Numbers compiled by the team on 13 December 2026",
     frames: 220,
     pass_rate: 0.7,
     pass_ci95: [0.636, 0.757],
